@@ -1,0 +1,50 @@
+Conchiglia DSi @VERSION@
+
+Copy conchiglia-dsi.nds and the _nds folder to the root of the SD card. If the card already
+has a folder named _nds, merge the two: do not replace it. Then open conchiglia-dsi.nds with
+Unlaunch.
+
+In a game, hold L + R + Down + B for two seconds to return to the launcher.
+
+The guide is at https://github.com/getconchiglia/conchiglia-dsi
+
+Conchiglia DSi is licensed under the MIT License or the Apache License 2.0. The same applies to
+_nds/conchiglia/conchiglia-gba.nds, the program that runs GBA games:
+https://github.com/getconchiglia/conchiglia-gba
+
+
+Components under the GNU General Public License 3.0
+---------------------------------------------------
+
+The following files in _nds/conchiglia are separate works, distributed under the terms in
+the file COPYING next to them. They come without any warranty.
+
+bootstrap.nds, hb.nds
+    nds-bootstrap 2.17.0, by its authors. It runs the games and the homebrew.
+    Source code: https://github.com/DS-Homebrew/nds-bootstrap/tree/v2.17.0
+    Modification: the path from which each program reads its own file is replaced with its
+    place in this package. The tool that does it is examples/adapt.rs, in the repository of
+    Conchiglia DSi.
+
+compat.txt
+    The save size of each game, and the games that need specific settings. Derived from
+    TWiLight Menu++ (https://github.com/DS-Homebrew/TWiLightMenu) and from melonDS
+    (https://github.com/melonDS-emu/melonDS), Copyright 2016-2021 Arisotura.
+    The first lines of the file tell the version of the sources.
+
+
+List of covers
+--------------
+
+gba-covers.txt, in _nds/conchiglia, has the name of the cover of each GBA game. It is derived
+from libretro-database (https://github.com/libretro/libretro-database), by its contributors,
+and is distributed under the Creative Commons Attribution-ShareAlike 4.0 International
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+
+Other components
+----------------
+
+They are listed, with their licenses, in
+https://github.com/getconchiglia/conchiglia-dsi/blob/main/THIRD-PARTY.md
+https://github.com/getconchiglia/conchiglia-gba/blob/main/THIRD-PARTY.md

@@ -1,0 +1,16 @@
+# quircs 0.10.3 (https://github.com/dignifiedquire/quircs) without its examples, and with one
+# change: the fit of the grid is computed with integers. See `Fixed` in src/identify.rs.
+[package]
+name = "quircs"
+authors = ["dignifiedquire <me@dignifiedquire.com>"]
+version = "0.10.3"
+license = "ISC"
+repository = "https://github.com/dignifiedquire/quircs"
+description = "QR code detection and scanning. Pure Rust."
+edition = "2018"
+publish = false
+
+[dependencies]
+num-derive = "0.4.0"
+num-traits = "0.2.11"
+thiserror = "2.0"

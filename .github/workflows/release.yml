@@ -1,0 +1,96 @@
+# Builds the package. A tag such as v1.0.0 also prepares a release with it, as a draft to
+# check and publish by hand. Started by hand, it only keeps the file for a while in the
+# page of the run.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:20260610
+    defaults:
+      run:
+        shell: bash
+        working-directory: conchiglia-dsi
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: conchiglia-dsi
+      # The library that all share, and the program that runs GBA games. Both are expected
+      # beside this project.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/conchiglia
+          path: conchiglia
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/conchiglia-gba
+          path: conchiglia-gba
+      # The code for the console depends on details of these. After an update, the smoke
+      # test must pass first: see docs/RUNTIME.md.
+      - name: Check that the tools are those verified
+        run: |
+          dkp-pacman -Q $(cut -d' ' -f1 runtime/versions.txt) | diff runtime/versions.txt - || {
+            echo "::error::The versions of devkitPro are not those in runtime/versions.txt"
+            exit 1
+          }
+      - name: Install what the build needs
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential curl git perl python3 unzip zip
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - run: rustup toolchain install
+      - name: Check that the tag is the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo pkgid | sed 's/.*[#@]//')
+          [ "v$version" = "$GITHUB_REF_NAME" ] || {
+            echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml has $version"
+            exit 1
+          }
+      - run: cargo test --locked
+      - run: ./package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: conchiglia-dsi
+          path: conchiglia-dsi/build/conchiglia-dsi.zip
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: conchiglia-dsi
+          path: dist
+      - name: Prepare the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: |
+            Extract `conchiglia-dsi.zip` to the root of the SD card, and open `conchiglia-dsi.nds` with
+            Unlaunch. If the card already has a folder named `_nds`, merge the two.
+
+            The package contains a modified copy of nds-bootstrap, under the GPL 3.0.
+            [THIRD-PARTY.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/THIRD-PARTY.md)
+            tells where its source is and what is changed.
+        run: |
+          cd dist
+          test -f conchiglia-dsi.zip
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "Conchiglia DSi ${GITHUB_REF_NAME#v}" \
+            --notes "$NOTES" --generate-notes -- *

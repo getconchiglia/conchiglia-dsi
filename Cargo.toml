@@ -1,0 +1,70 @@
+[package]
+name = "conchiglia-dsi"
+version = "1.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Launches DS and DSi games on a Nintendo DSi"
+
+[lib]
+name = "conchiglia_dsi"
+
+# What only links for the console. `build.sh` asks for it, and `cargo test` leaves it out.
+[features]
+console = []
+
+[[bin]]
+name = "conchiglia-dsi"
+path = "src/main.rs"
+required-features = ["console"]
+
+[[example]]
+name = "smoke"
+required-features = ["console"]
+
+[dependencies]
+conchiglia-core = { path = "../conchiglia/crates/conchiglia-core" }
+# These two are those of the core.
+crc32fast = "1.5.6"
+miniz_oxide = "0.9.1"
+png = "0.18.1"
+# From this folder, since it has to be fast without floating point.
+quircs = { path = "vendor/quircs" }
+# With `ring`, which knows the processor of the console.
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1.0.230", features = ["derive"] }
+webpki-roots = "1.0.12"
+
+[build-dependencies]
+conchiglia-core = { path = "../conchiglia/crates/conchiglia-core" }
+fontdue = "0.9.3"
+png = "0.18.1"
+
+# For the pictures of the made-up card.
+[target.'cfg(not(target_os = "horizon"))'.dependencies]
+qrcodegen = "1.8.0"
+
+[dev-dependencies]
+rcgen = { version = "0.14.12", default-features = false, features = ["ring"] }
+serde_json = "1.0.157"
+tempfile = "3.27.0"
+
+# The console has 2.5 MB for the program. Only what draws has to be fast.
+[profile.release]
+# The messages of the program must not tell the folders of the computer that built it.
+trim-paths = "all"
+lto = "fat"
+codegen-units = 1
+opt-level = "s"
+
+[profile.release.package.conchiglia-dsi]
+opt-level = 3
+
+[profile.release.package.quircs]
+opt-level = 3
+
+# The pictures take minutes without it.
+[profile.dev.build-override]
+opt-level = 3
+
+[profile.release.build-override]
+opt-level = 3
